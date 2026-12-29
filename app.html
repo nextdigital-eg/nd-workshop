@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>يوميات الورشة — حضور العمال والسلف وحساب آخر الشهر</title>
+<meta name="description" content="سجّل حضور عمال الورشة بالنهار ونص اليوم، والسلف، وفي آخر الشهر شوف كل عامل ليه كام — على جهازك من غير حساب.">
+<style>
+:root{--cream:#f7f2e8;--card:#fff;--ink:#1c1a17;--muted:#6f665a;--accent:#1f6b4f;--num:#a35a24;--line:#e7e0d3;--bad:#a8321f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+.top{background:var(--accent);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:54px}
+.top b{font-size:15px}
+.top a{margin-inline-start:auto;color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:7px 12px;border-radius:999px}
+h1{font-size:25px;line-height:1.35;margin:22px 0 6px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
+.panel h2{margin:0 0 14px;font-size:18px}
+.fld{display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:12px}
+.fld>span{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:5px}
+.fld input,.fld select{width:100%;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:11px;padding:0 12px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.btn{width:100%;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:800;font-size:15px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:6px 0 0}
+.actions .btn{width:auto;flex:1;min-width:140px}
+.fld .btn{height:44px;padding:0 16px;font-size:14.5px}
+.err{color:var(--bad);font-size:13px;font-weight:700;margin:2px 0 8px;min-height:0}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:right;font-size:11.5px;color:var(--muted);font-weight:800;border-bottom:1px solid var(--line);padding:6px 4px}
+td{padding:8px 4px;border-bottom:1px solid #f0ece2;vertical-align:middle}
+td.n{white-space:nowrap;font-weight:800}
+td.neg{color:var(--bad)}
+.mini{background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--bad);font-weight:800;font-size:12px;padding:3px 8px;cursor:pointer}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.box{background:#faf7f0;border-radius:12px;padding:11px 13px}
+.box .l{font-size:12px;color:var(--muted);font-weight:800;margin-bottom:2px}
+.box .v{font-size:19px;font-weight:800}
+.box .v.bad{color:var(--bad)}
+.dayrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f0ece2;flex-wrap:wrap}
+.dayrow .who{flex:1;min-width:120px;font-weight:700}
+.dayrow .rate{font-size:12.5px;color:var(--muted);font-weight:700}
+.seg{display:flex;gap:5px}
+.seg button{border:1px solid var(--line);background:#fff;color:var(--muted);font:inherit;font-size:12.5px;font-weight:800;padding:7px 10px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg button.on.half{background:var(--num);border-color:var(--num)}
+.seg button.on.off{background:#8a8175;border-color:#8a8175}
+.empty{color:var(--muted);font-size:14px;margin:6px 0 0}
+.foot{color:var(--muted);font-size:12.5px;margin:26px 0 40px}
+.paybtn{background:var(--accent);border:0;color:#fff;font:inherit;font-size:12px;font-weight:800;padding:6px 11px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.paybtn[disabled]{background:#d9d2c4;color:#7b7367;cursor:default}
+.tot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0}
+@media print{.top,.panel,.foot,h1,.sub,.mini,.paybtn,.seg{display:none!important}.wrap{max-width:none;padding:0}#monthPanel{border:0;padding:0 8mm}}
+@media (max-width:560px){.stat{grid-template-columns:1fr 1fr}.two,.three{grid-template-columns:1fr}.dayrow .who{min-width:100%}#monthPanel th,#monthPanel td{font-size:12px;padding:6px 3px}#monthPanel th:nth-child(5),#monthPanel td:nth-child(5){display:none}#monthPanel .paybtn{padding:5px 7px;font-size:11px}#monthPanel th,#monthPanel td{padding:6px 2px}#monthPanel td:first-child{font-size:12px;line-height:1.3}}
+</style></head><body>
+<div class="top"><div class="wrap"><b>يوميات الورشة</b><a href="./">الصفحة</a></div></div>
+<div class="wrap">
+<h1>الورشة كسبت كام، وكل عامل ليه كام؟</h1>
+<p class="sub">سجّل حضور العمال بالنهار ونص اليوم، والسلف اللي بياخدوها، وفي آخر الشهر شوف كل واحد ليه كام — من غير ورق ولا حسابات في دماغك.</p>
+
+<div class="panel" id="workersPanel">
+  <h2>١. العمال</h2>
+  <div class="two">
+    <label class="fld"><span>اسم العامل</span><input id="w-name" placeholder="مثال: أسطى محمود"></label>
+    <label class="fld"><span>اليومية (ج.م)</span><input id="w-rate" type="text" inputmode="numeric" value="250"></label>
+  </div>
+  <p class="err" id="w-err"></p>
+  <div class="actions"><button class="btn" id="w-add">ضيف عامل</button></div>
+  <div class="tw"><table id="w-table"><thead><tr><th>العامل</th><th>اليومية</th><th></th></tr></thead><tbody id="w-rows"></tbody></table></div>
+  <p class="empty" id="w-empty">لسه مفيش عمال. ضيف أول عامل من فوق.</p>
+</div>
+
+<div class="panel" id="dayPanel">
+  <h2>٢. حضور النهار</h2>
+  <label class="fld"><span>التاريخ</span><input id="d-date" type="date"></label>
+  <div class="stat">
+    <div class="box"><div class="l">حاضر</div><div class="v" id="d-full">0</div></div>
+    <div class="box"><div class="l">نص يوم</div><div class="v" id="d-half">0</div></div>
+    <div class="box"><div class="l">تكلفة النهار</div><div class="v" id="d-cost">0 ج.م</div></div>
+  </div>
+  <div id="d-rows"></div>
+  <p class="empty" id="d-empty">ضيف عمال الأول، وبعدها تسجّل حضورهم هنا.</p>
+</div>
+
+<div class="panel" id="advPanel">
+  <h2>٣. السلف</h2>
+  <div class="two">
+    <label class="fld"><span>العامل</span><select id="a-who"></select></label>
+    <label class="fld"><span>المبلغ (ج.م)</span><input id="a-amt" type="text" inputmode="numeric" placeholder="100"></label>
+  </div>
+  <div class="two">
+    <label class="fld"><span>التاريخ</span><input id="a-date" type="date"></label>
+    <label class="fld"><span>ملاحظة</span><input id="a-note" placeholder="سلفة / مشوار / عداية"></label>
+  </div>
+  <p class="err" id="a-err"></p>
+  <div class="actions"><button class="btn" id="a-add">ضيف سلفة</button></div>
+  <div class="tw"><table id="a-table"><thead><tr><th>العامل</th><th>المبلغ</th><th>التاريخ</th><th>ملاحظة</th><th></th></tr></thead><tbody id="a-rows"></tbody></table></div>
+  <p class="empty" id="a-empty">مفيش سلف الشهر ده.</p>
+</div>
+
+<div class="panel" id="monthPanel">
+  <h2>٤. حساب الشهر</h2>
+  <div class="two">
+    <label class="fld"><span>الشهر</span><input id="m-month" type="month"></label>
+    <div class="fld"><span>&nbsp;</span><button class="btn alt" id="m-print">اطبع كشف الشهر</button></div>
+  </div>
+  <div class="tw"><table id="m-table"><thead><tr><th>العامل</th><th>أيام</th><th>مستحق</th><th>سلف</th><th>مدفوع</th><th>الباقي</th><th></th></tr></thead><tbody id="m-rows"></tbody>
+  <tfoot id="m-tot"></tfoot></table></div>
+  <p class="empty" id="m-empty">لسه مفيش عمال ولا حضور الشهر ده.</p>
+  <p class="empty" id="m-note">كل الأرقام بالجنيه المصري.</p>
+</div>
+
+<p class="foot">كل حاجة بتتحفظ على جهازك في المتصفح، مفيش سيرفر ولا حساب. لو مسحت بيانات المتصفح السجل بيتمسح معاها. خد نسخة من الكشف بالطباعة آخر كل شهر.</p>
+</div>
+<script>
+var KEY='workshop-v1';
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');return {workers:s.workers||[],att:s.att||{},adv:s.adv||[],pay:s.pay||[]}}catch(e){return {workers:[],att:{},adv:[],pay:[]}}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function val(id){var e=document.getElementById(id);return e?(e.value||'').trim():''}
+function num(x){var s=String(x==null?'':x).replace(/[\u0660-\u0669]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\d.\-]/g,'');var n=parseFloat(s);return isFinite(n)?n:0}
+function money(n){return (Math.round(n*100)/100).toLocaleString('en-US')+' ج.م'}
+function plain(n){return (Math.round(n*100)/100).toLocaleString('en-US')}
+function p2(n){return (n<10?'0':'')+n}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function thisMonth(){return todayISO().slice(0,7)}
+function workerById(s,id){for(var i=0;i<s.workers.length;i++)if(s.workers[i].id===id)return s.workers[i];return null}
+function monthDays(s,wid,m){
+  var f=0,h=0;
+  Object.keys(s.att).forEach(function(d){
+    if(d.slice(0,7)!==m)return;
+    var st=s.att[d][wid];
+    if(st==='full')f++;else if(st==='half')h++;
+  });
+  return {full:f,half:h};
+}
+function dueOf(s,w,m){var c=monthDays(s,w.id,m);return c.full*w.rate+c.half*w.rate/2}
+function advOf(s,wid,m){var t=0;s.adv.forEach(function(a){if(a.wid===wid&&a.date.slice(0,7)===m)t+=a.amt});return t}
+function paidOf(s,wid,m){var t=0;s.pay.forEach(function(p){if(p.wid===wid&&p.month===m)t+=p.amt});return t}
+
+function renderWorkers(){
+  var s=load();
+  document.getElementById('w-rows').innerHTML=s.workers.map(function(w){
+    return '<tr><td>'+esc(w.name)+'</td><td class="n">'+money(w.rate)+'</td><td><button class="mini" data-del="'+w.id+'">امسح</button></td></tr>';
+  }).join('');
+  document.getElementById('w-empty').style.display=s.workers.length?'none':'block';
+  Array.prototype.forEach.call(document.querySelectorAll('#w-rows [data-del]'),function(b){
+    b.onclick=function(){
+      if(!confirm('تمسح العامل وكل حضوره وسلفه؟'))return;
+      var s2=load(),id=b.getAttribute('data-del');
+      s2.workers=s2.workers.filter(function(w){return w.id!==id});
+      Object.keys(s2.att).forEach(function(d){delete s2.att[d][id]});
+      s2.adv=s2.adv.filter(function(a){return a.wid!==id});
+      s2.pay=s2.pay.filter(function(p){return p.wid!==id});
+      save(s2);renderAll();
+    };
+  });
+  var sel=document.getElementById('a-who');
+  var cur=sel.value;
+  sel.innerHTML=s.workers.map(function(w){return '<option value="'+w.id+'">'+esc(w.name)+'</option>'}).join('');
+  if(cur&&workerById(load(),cur))sel.value=cur;
+}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function renderDay(){
+  var s=load(),d=document.getElementById('d-date').value||todayISO();
+  var day=s.att[d]||{};
+  var full=0,half=0,cost=0;
+  document.getElementById('d-rows').innerHTML=s.workers.map(function(w){
+    var st=day[w.id]||'';
+    if(st==='full'){full++;cost+=w.rate}
+    if(st==='half'){half++;cost+=w.rate/2}
+    return '<div class="dayrow"><div class="who">'+esc(w.name)+' <span class="rate">'+money(w.rate)+'</span></div><div class="seg" data-w="'+w.id+'">'+
+      '<button data-st="full" class="'+(st==='full'?'on':'')+'">حاضر</button>'+
+      '<button data-st="half" class="'+(st==='half'?'on half':'')+'">نص يوم</button>'+
+      '<button data-st="off" class="'+(st==='off'?'on off':'')+'">غياب</button>'+
+      '</div></div>';
+  }).join('');
+  document.getElementById('d-full').textContent=full;
+  document.getElementById('d-half').textContent=half;
+  document.getElementById('d-cost').textContent=money(cost);
+  document.getElementById('d-empty').style.display=s.workers.length?'none':'block';
+  Array.prototype.forEach.call(document.querySelectorAll('#d-rows .seg'),function(seg){
+    var wid=seg.getAttribute('data-w');
+    Array.prototype.forEach.call(seg.querySelectorAll('button'),function(b){
+      b.onclick=function(){
+        var s2=load(),dd=document.getElementById('d-date').value||todayISO();
+        s2.att[dd]=s2.att[dd]||{};
+        var st=b.getAttribute('data-st');
+        if(s2.att[dd][wid]===st)delete s2.att[dd][wid];else s2.att[dd][wid]=st;
+        save(s2);renderAll();
+      };
+    });
+  });
+}
+
+function renderAdv(){
+  var s=load(),m=(document.getElementById('m-month').value||thisMonth());
+  var rows=s.adv.filter(function(a){return a.date.slice(0,7)===m}).slice().sort(function(a,b){return a.date<b.date?1:-1});
+  document.getElementById('a-rows').innerHTML=rows.map(function(a){
+    var w=workerById(s,a.wid);
+    return '<tr><td>'+(w?esc(w.name):'—')+'</td><td class="n">'+money(a.amt)+'</td><td>'+a.date+'</td><td>'+esc(a.note||'—')+'</td><td><button class="mini" data-ad="'+a.id+'">امسح</button></td></tr>';
+  }).join('');
+  document.getElementById('a-empty').style.display=rows.length?'none':'block';
+  Array.prototype.forEach.call(document.querySelectorAll('#a-rows [data-ad]'),function(b){
+    b.onclick=function(){
+      var s2=load(),id=b.getAttribute('data-ad');
+      s2.adv=s2.adv.filter(function(a){return a.id!==id});save(s2);renderAll();
+    };
+  });
+}
+
+function renderMonth(){
+  var s=load(),m=document.getElementById('m-month').value||thisMonth();
+  var tDue=0,tAdv=0,tPaid=0,tRem=0;
+  document.getElementById('m-rows').innerHTML=s.workers.map(function(w){
+    var c=monthDays(s,w.id,m),due=dueOf(s,w,m),adv=advOf(s,w.id,m),paid=paidOf(s,w.id,m),rem=due-adv-paid;
+    tDue+=due;tAdv+=adv;tPaid+=paid;tRem+=rem;
+    var tot=c.full+c.half*0.5;
+    var days=(Math.round(tot*10)/10).toLocaleString('en-US');
+    return '<tr><td>'+esc(w.name)+'</td><td class="n">'+days+'</td><td class="n">'+plain(due)+'</td><td class="n">'+plain(adv)+'</td><td class="n">'+plain(paid)+'</td>'+
+      '<td class="n'+(rem<0?' neg':'')+'">'+plain(rem)+'</td>'+
+      '<td><button class="paybtn" data-pay="'+w.id+'"'+(rem>0?'':' disabled')+'>دفع</button></td></tr>';
+  }).join('');
+  document.getElementById('m-tot').innerHTML=s.workers.length?('<tr class="tot"><td>الإجمالي</td><td></td><td class="n">'+plain(tDue)+'</td><td class="n">'+plain(tAdv)+'</td><td class="n">'+plain(tPaid)+'</td><td class="n">'+plain(tRem)+'</td><td></td></tr>'):'';
+  document.getElementById('m-empty').style.display=s.workers.length?'none':'block';
+  document.getElementById('m-note').style.display=s.workers.length?'block':'none';
+  Array.prototype.forEach.call(document.querySelectorAll('#m-rows [data-pay]'),function(b){
+    b.onclick=function(){
+      var s2=load(),wid=b.getAttribute('data-pay'),mm=document.getElementById('m-month').value||thisMonth();
+      var w=workerById(s2,wid);if(!w)return;
+      var rem=dueOf(s2,w,mm)-advOf(s2,wid,mm)-paidOf(s2,wid,mm);
+      if(rem<=0)return;
+      s2.pay.push({id:'p'+Date.now()+Math.floor(Math.random()*99),wid:wid,amt:rem,month:mm,date:todayISO()});
+      save(s2);renderAll();
+      b.textContent='اتصرف ✓';setTimeout(function(){renderAll()},1100);
+    };
+  });
+}
+
+function renderAll(){renderWorkers();renderDay();renderAdv();renderMonth()}
+
+document.getElementById('w-add').onclick=function(){
+  var name=val('w-name'),rate=num(val('w-rate'));
+  var err=document.getElementById('w-err');
+  if(!name){err.textContent='اكتب اسم العامل الأول.';return}
+  if(rate<=0){err.textContent='اكتب اليومية بالأرقام (مثال: 250).';return}
+  err.textContent='';
+  var s=load();
+  s.workers.push({id:'w'+Date.now()+Math.floor(Math.random()*999),name:name,rate:rate});
+  save(s);
+  document.getElementById('w-name').value='';
+  renderAll();
+  this.textContent='اتضاف ✓';var b=this;setTimeout(function(){b.textContent='ضيف عامل'},1200);
+};
+document.getElementById('a-add').onclick=function(){
+  var s=load(),err=document.getElementById('a-err');
+  if(!s.workers.length){err.textContent='ضيف عامل الأول.';return}
+  var amt=num(val('a-amt'));
+  if(amt<=0){err.textContent='اكتب مبلغ السلفة بالأرقام.';return}
+  err.textContent='';
+  s.adv.push({id:'a'+Date.now()+Math.floor(Math.random()*999),wid:document.getElementById('a-who').value,amt:amt,date:val('a-date')||todayISO(),note:val('a-note')});
+  save(s);
+  document.getElementById('a-amt').value='';document.getElementById('a-note').value='';
+  renderAll();
+  this.textContent='اتضافت ✓';var b=this;setTimeout(function(){b.textContent='ضيف سلفة'},1200);
+};
+document.getElementById('d-date').onchange=renderDay;
+document.getElementById('m-month').onchange=function(){renderAdv();renderMonth()};
+document.getElementById('m-print').onclick=function(){window.print()};
+
+(function init(){
+  var d=document.getElementById('d-date');
+  if(!d.value)d.value=todayISO();
+  var m=document.getElementById('m-month');
+  if(!m.value)m.value=thisMonth();
+  var a=document.getElementById('a-date');
+  if(!a.value)a.value=todayISO();
+  renderAll();
+})();
+</script>
+<script src="license-lite.js"></script>
+<script>Lic.init({product:'workshop',trialDays:7});</script>
+</body></html>
